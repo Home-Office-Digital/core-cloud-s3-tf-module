@@ -87,7 +87,7 @@ variable "mfa_delete" {
 variable "email_address" {
   type        = string
   default     = ""
-  description = "Shared project mailbox. Subscribed to the event SNS topic when enable_sns_notifications is true."
+  description = "Shared project mailbox. Subscribed to the event SNS topic when enable_sns_notifications is true, and required in that case."
 }
 
 variable "enable_sns_notifications" {

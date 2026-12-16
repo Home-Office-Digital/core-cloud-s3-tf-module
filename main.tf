@@ -185,6 +185,15 @@ resource "aws_sns_topic_subscription" "topic-email-subscription" {
   topic_arn = aws_sns_topic.event_topic[0].arn
   protocol  = "email"
   endpoint  = var.email_address
+
+  # A precondition rather than a variable validation, because cross-variable
+  # validation needs Terraform 1.9 and the module still supports 1.7.
+  lifecycle {
+    precondition {
+      condition     = trimspace(var.email_address) != ""
+      error_message = "email_address must be set when enable_sns_notifications is true."
+    }
+  }
 }
 
 resource "aws_s3_bucket" "this" {
