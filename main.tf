@@ -156,6 +156,8 @@ resource "aws_kms_alias" "s3" {
 }
 
 resource "aws_sns_topic" "event_topic" {
+  count = var.enable_sns_notifications ? 1 : 0
+
   name              = "${var.project_name}-${var.bucket_name}-${var.environment}-topic"
   kms_master_key_id = "alias/aws/sns"
   tags              = local.common_tags
@@ -178,7 +180,9 @@ POLICY
 }
 
 resource "aws_sns_topic_subscription" "topic-email-subscription" {
-  topic_arn = aws_sns_topic.event_topic.arn
+  count = var.enable_sns_notifications ? 1 : 0
+
+  topic_arn = aws_sns_topic.event_topic[0].arn
   protocol  = "email"
   endpoint  = var.email_address
 }
@@ -186,6 +190,18 @@ resource "aws_sns_topic_subscription" "topic-email-subscription" {
 resource "aws_s3_bucket" "this" {
   bucket = "${var.project_name}-${var.bucket_name}-${var.environment}"
   tags   = local.common_tags
+}
+
+# Keep existing topics and confirmed email subscriptions in place for consumers
+# upgrading from before enable_sns_notifications existed.
+moved {
+  from = aws_sns_topic.event_topic
+  to   = aws_sns_topic.event_topic[0]
+}
+
+moved {
+  from = aws_sns_topic_subscription.topic-email-subscription
+  to   = aws_sns_topic_subscription.topic-email-subscription[0]
 }
 
 resource "aws_s3_bucket_ownership_controls" "bucket_ownership" {
@@ -225,12 +241,18 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
 }
 
 resource "aws_s3_bucket_notification" "bucket_notification" {
-  bucket      = aws_s3_bucket.this.id
-  eventbridge = var.enable_malware_protection
+  bucket = aws_s3_bucket.this.id
+  # With SNS disabled, fall back to EventBridge delivery so the bucket still has
+  # an event notification destination (Checkov CKV2_AWS_62) rather than
+  # suppressing the check.
+  eventbridge = var.enable_malware_protection || !var.enable_sns_notifications
 
-  topic {
-    topic_arn = aws_sns_topic.event_topic.arn
-    events    = ["s3:ObjectCreated:*"]
+  dynamic "topic" {
+    for_each = aws_sns_topic.event_topic
+    content {
+      topic_arn = topic.value.arn
+      events    = ["s3:ObjectCreated:*"]
+    }
   }
 }
 

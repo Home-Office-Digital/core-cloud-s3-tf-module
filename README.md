@@ -46,7 +46,7 @@ Recommended settings:
 - Opt into mfa delete when possible.
 - S3 Encryption type must be 'aws:kms' or 'AES256'.
 
-- Note: S3 Event notifications are enabled by default. Access logging depends on `enable_logs_bucket` and replication depends on `enable_replica_bucket`. All public access will be blocked for the S3 buckets created by this module and all connections use TLS.
+- Note: S3 Event notifications are always enabled on the primary bucket. By default they are delivered to EventBridge; set `enable_sns_notifications = true` to also create an SNS topic with an email subscription to `email_address` for `s3:ObjectCreated:*` events. Access logging depends on `enable_logs_bucket` and replication depends on `enable_replica_bucket`. All public access will be blocked for the S3 buckets created by this module and all connections use TLS. depends on `enable_logs_bucket` and replication depends on `enable_replica_bucket`. All public access will be blocked for the S3 buckets created by this module and all connections use TLS.
 - Note: GuardDuty Malware Protection is optional and disabled by default.
 
 ## GuardDuty Malware Protection
