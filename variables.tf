@@ -87,7 +87,13 @@ variable "mfa_delete" {
 variable "email_address" {
   type        = string
   default     = ""
-  description = "Shared project mailbox."
+  description = "Shared project mailbox. Subscribed to the event SNS topic when enable_sns_notifications is true, and required in that case."
+}
+
+variable "enable_sns_notifications" {
+  description = "Create an SNS topic and email subscription for s3:ObjectCreated:* events on the primary bucket. When false, EventBridge delivery is enabled on the primary bucket instead."
+  type        = bool
+  default     = false
 }
 
 variable "external_replication_role_arns" {
