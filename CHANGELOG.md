@@ -104,3 +104,21 @@ All notable changes to this project will be documented in this file. This will p
 - Removed legacy lifecycle inputs: lifecycle_expiration_days, lifecycle_expiration_days_logs, days_after_initiation.
 - By default, lifecycle_primary_rules and lifecycle_replica_rules are empty ([]), and lifecycle_logs_rules contains one default rule (id = cc-bucket-lifecycle-rule-logs, expiration.days = 60).
 - Global abort multipart rule is always enforced per bucket via default_abort_incomplete_multipart_upload_days (default 15).
+
+## [2.0.0] - 2026-12-16
+
+### Breaking
+
+- The SNS event topic and email subscription are now opt-in through `enable_sns_notifications`, which defaults to `false`. Consumers who rely on the topic must set `enable_sns_notifications = true` before upgrading. If they don't, the topic and subscription will be destroyed.
+
+### Added
+
+- `enable_sns_notifications` variable. When it is `false`, the primary bucket sends event notifications to EventBridge instead.
+- A precondition requiring `email_address` to be set when `enable_sns_notifications = true`.
+- `moved` blocks so that existing topics and confirmed email subscriptions stay in place when consumers opt in.
+- Tests covering the SNS and EventBridge notification combinations.
+
+### Changed
+
+- Updated the README and the `email_address` description to explain how notifications are delivered.
+- Pinned the Checkov SAST workflow to commit SHA `bf0a394` (1.22.1).
